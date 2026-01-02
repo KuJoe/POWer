@@ -4,9 +4,9 @@
   "description": "Standalone Proof-of-Work helper module for Node.js and the browser",
   "main": "index.js",
   "scripts": {
-    "benchmark": "node benchmark.js",
-    "benchmark:php": "php benchmark.php",
-    "test": "node pow.test.js",
+    "benchmark": "node benchmarks/benchmark.js",
+    "benchmark:php": "php benchmarks/benchmark.php",
+    "test": "node test/pow.test.js",
     "example": "node example_client.js"
   },
   "license": "MIT",

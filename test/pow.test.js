@@ -1,4 +1,4 @@
-const { findNonce, verify } = require('./pow');
+const { findNonce, verify } = require('../pow');
 
 (async () => {
   const difficulty = 3;

@@ -108,15 +108,15 @@ Tuning & Performance
 Benchmark
 ---------
 
-This repository includes `benchmark.js`, a small script to measure raw hashing
+This repository includes `benchmarks/benchmark.js`, a small script to measure raw hashing
 throughput and end-to-end PoW search times. Example usage:
 
 ```bash
 # Run raw hashing + PoW benchmark (defaults)
-node benchmark.js
+node benchmarks/benchmark.js
 
 # Only PoW benchmark with 5 runs at difficulty 3
-node benchmark.js --mode pow --difficulty 3 --runs 5
+node benchmarks/benchmark.js --mode pow --difficulty 3 --runs 5
 ```
 
 Sample PoW benchmark output (measured on a development machine):
@@ -140,12 +140,12 @@ npm run benchmark
 PHP benchmark
 -------------
 
-A PHP-compatible benchmark script is provided as `benchmark.php` for environments
+A PHP-compatible benchmark script is provided as `benchmarks/benchmark.php` for environments
 where PHP is preferred or to compare runtime performance across platforms. Run
 directly with PHP:
 
 ```bash
-php benchmark.php --mode pow --difficulty 3 --runs 5
+php benchmarks/benchmark.php --mode pow --difficulty 3 --runs 5
 ```
 
 Or via the npm wrapper added to `package.json`:
@@ -183,9 +183,71 @@ Security Considerations
 Development & Tests
 -------------------
 
-- `example_client.js` — runnable example.
-- `pow.test.js` — tiny test harness that computes and verifies a PoW at
-  low difficulty; run with `node pow.test.js`.
+- `examples/example_client.js` — runnable Node example (simulation).
+- `test/pow.test.js` — tiny test harness that computes and verifies a PoW at
+  low difficulty; run with `node test/pow.test.js`.
+
+Demo server & examples
+----------------------
+
+This repository includes small demo components to exercise a complete client→server
+flow for the PoW CAPTCHA. Run these from the repository root.
+
+- Start the Node demo server (provides `/pow-challenge` and `/verify-proof`):
+
+```bash
+# in one terminal
+node examples/server.js
+```
+
+- Run the Node round-trip demo client which GETs a challenge, computes a proof, and POSTs it back:
+
+```bash
+node examples/demo_roundtrip.js
+```
+
+- Run the PHP CLI example client (simulates server challenge + local verification):
+
+```bash
+php examples/example_client.php
+```
+
+- Run the standalone PHP verification endpoint with the PHP builtin server (serve repository root):
+
+```bash
+# from repository root
+php -S 127.0.0.1:8000
+# then POST to http://127.0.0.1:8000/examples/verify-proof.php
+```
+
+- Example `curl` submission to the PHP endpoint (replace values):
+
+```bash
+curl -X POST http://127.0.0.1:8000/examples/verify-proof.php \
+  -H "Content-Type: application/json" \
+  -d '{"prefix":"pow-server:...","nonce":1234,"difficulty":4}'
+```
+
+Notes
+-----
+
+- The browser integration requires bundling or shipping a client-side PoW solver (e.g. by bundling `findNonce` into your front-end bundle). For demonstration we use Node examples that call the same `findNonce` implementation.
+- Use the `examples/server.js` only for local testing; in production, expose a challenge endpoint from your server/app framework and verify proofs server-side.
+
+Web demo
+--------
+
+A minimal static browser demo is included under `examples/web/`:
+
+- Open [examples/web/index.html](examples/web/index.html) in your browser or serve the repo (recommended) and open the page. Example serve command:
+
+```bash
+# from repository root
+python3 -m http.server 8000
+# then open http://localhost:8000/examples/web/index.html
+```
+
+The web demo uses the Web Crypto API and `examples/web/pow-solver.js` to compute PoW in the browser and is intended for local experimentation only.
 
 Future improvements
 -------------------

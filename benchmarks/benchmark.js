@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-const { sha256, findNonce } = require('./pow');
+const { sha256, findNonce } = require('../pow');
 
 function parseArgs() {
   const argv = process.argv.slice(2);

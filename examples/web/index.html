@@ -1,0 +1,57 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>POWer - Browser demo</title>
+  <style>body{font-family:system-ui,Segoe UI,Roboto,Arial;margin:20px}label{display:block;margin-top:8px}button{margin-top:10px}</style>
+</head>
+<body>
+  <h1>POWer — Browser PoW demo</h1>
+
+  <label>Prefix (server challenge):
+    <input id="prefix" value="pow-browser:" style="width:100%" />
+  </label>
+
+  <label>Difficulty (hex leading zeros):
+    <input id="difficulty" value="3" style="width:80px" />
+  </label>
+
+  <button id="start">Start PoW</button>
+  <button id="stop" disabled>Stop</button>
+
+  <div id="status" style="margin-top:12px;white-space:pre-wrap"></div>
+
+  <script src="pow-solver.js"></script>
+  <script>
+    const startBtn = document.getElementById('start');
+    const stopBtn = document.getElementById('stop');
+    const status = document.getElementById('status');
+    let abort = false;
+
+    startBtn.addEventListener('click', async () => {
+      abort = false;
+      startBtn.disabled = true; stopBtn.disabled = false;
+      const prefix = document.getElementById('prefix').value;
+      const difficulty = Number(document.getElementById('difficulty').value) || 3;
+      status.textContent = `Starting PoW (prefix=${prefix}, difficulty=${difficulty})...`;
+      try {
+        const res = await window.POWSolver.findNonce(prefix, difficulty, (progress) => {
+          status.textContent = `Searching... tried nonces ≥ ${progress}`;
+        });
+        status.textContent = `Found proof:\n nonce=${res.nonce}\n hash=${res.hash}\n time=${res.timeMs.toFixed(2)} ms`;
+      } catch (e) {
+        status.textContent = 'Error: ' + e;
+      } finally {
+        startBtn.disabled = false; stopBtn.disabled = true;
+      }
+    });
+
+    stopBtn.addEventListener('click', () => {
+      // simple abort: reload page to stop any running loops
+      abort = true;
+      status.textContent = 'Stopped (reload to restart)';
+      startBtn.disabled = false; stopBtn.disabled = true;
+    });
+  </script>
+</body>
+</html>
