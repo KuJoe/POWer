@@ -1,0 +1,16 @@
+{
+  "name": "pow-er",
+  "version": "0.0.1",
+  "description": "Standalone Proof-of-Work helper module for Node.js and the browser",
+  "main": "index.js",
+  "scripts": {
+    "benchmark": "node benchmark.js",
+    "benchmark:php": "php benchmark.php",
+    "test": "node pow.test.js",
+    "example": "node example_client.js"
+  },
+  "license": "MIT",
+  "engines": {
+    "node": ">=12"
+  }
+}
